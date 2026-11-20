@@ -92,7 +92,16 @@ return [
     */
 
     'permissions' => [
-        // 'posts' => ['view', 'create', 'update', 'delete'],
+        'animals' => ['view', 'create', 'delete', 'change-status' => 'Move an animal to available, on hold, fostered or adopted'],
+        'medical' => ['view' => 'Read medical notes', 'create' => 'Add vaccinations, check-ups and treatments'],
+        'care-logs' => ['view', 'create' => 'Log a walk, feeding, play or grooming'],
+        'applications' => [
+            'view',
+            'create' => 'Record an application taken by phone or in person',
+            'review' => 'Start reviewing an application',
+            'approve' => 'Approve or reject an adoption',
+        ],
+        'donations' => ['view' => 'See donors and amounts', 'create', 'export' => 'Download donations as a CSV file'],
     ],
 
     'group_separator' => '.',
