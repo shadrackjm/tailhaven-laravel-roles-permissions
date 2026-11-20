@@ -94,7 +94,7 @@ return [
     'permissions' => [
         'animals' => ['view', 'create', 'delete', 'change-status' => 'Move an animal to available, on hold, fostered or adopted'],
         'medical' => ['view' => 'Read medical notes', 'create' => 'Add vaccinations, check-ups and treatments'],
-        'care-logs' => ['view', 'create' => 'Log a walk, feeding, play or grooming'],
+        'care-logs' => ['view', 'create' => 'Log a walk, feeding, play or grooming', 'delete-any' => 'Delete care logs written by other people'],
         'applications' => [
             'view',
             'create' => 'Record an application taken by phone or in person',

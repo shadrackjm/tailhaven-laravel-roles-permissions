@@ -35,6 +35,7 @@ new #[Title('Care log')] class extends Component {
         Flux::toast(variant: 'success', text: 'Logged. Thank you!');
     }
 
+    #[Authorize('delete', 'log')]
     public function delete(CareLog $log): void
     {
         $log->delete();
@@ -73,7 +74,9 @@ new #[Title('Care log')] class extends Component {
                     <flux:text size="sm">{{ $log->note }} · {{ $log->author->name }}, {{ $log->logged_at->diffForHumans() }}</flux:text>
                 </div>
 
-                <flux:button size="sm" variant="ghost" icon="trash" wire:click="delete({{ $log->id }})" />
+                @can('delete', $log)
+                    <flux:button size="sm" variant="ghost" icon="trash" wire:click="delete({{ $log->id }})" />
+                @endcan
             </flux:card>
         @endforeach
     </div>
