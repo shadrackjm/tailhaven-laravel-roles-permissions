@@ -28,6 +28,15 @@
                         {{ __('Donations') }}
                     </flux:sidebar.item>
                 </flux:sidebar.group>
+
+                {{-- rampart --}}
+                @can('rampart.manage')
+                    <flux:sidebar.group :heading="__('Access')" class="grid">
+                        <flux:sidebar.item icon="shield-check" :href="route('rampart.roles')" :current="request()->routeIs('rampart.*')" wire:navigate>
+                            {{ __('Roles & permissions') }}
+                        </flux:sidebar.item>
+                    </flux:sidebar.group>
+                @endcan
             </flux:sidebar.nav>
 
             <flux:spacer />
