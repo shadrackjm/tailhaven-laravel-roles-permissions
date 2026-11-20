@@ -1,18 +1,63 @@
+@php
+    use App\Models\{AdoptionApplication, Animal, CareLog, Donation};
+
+    $available = Animal::where('status', 'available')->count();
+    $waiting = AdoptionApplication::whereIn('status', ['new', 'reviewing'])->count();
+    $careToday = CareLog::whereDate('logged_at', today())->count();
+    $donated = Donation::where('received_on', '>=', now()->startOfMonth())->sum('amount');
+    $arrivals = Animal::latest('intake_date')->take(4)->get();
+    $care = CareLog::with('animal', 'author')->latest('logged_at')->take(4)->get();
+@endphp
+
 <x-layouts::app :title="__('Dashboard')">
-    <div class="flex h-full w-full flex-1 flex-col gap-4 rounded-xl">
-        <div class="grid auto-rows-min gap-4 md:grid-cols-3">
-            <div class="relative aspect-video overflow-hidden rounded-xl border border-neutral-200 dark:border-neutral-700">
-                <x-placeholder-pattern class="absolute inset-0 size-full stroke-gray-900/20 dark:stroke-neutral-100/20" />
+    <flux:heading size="xl">Hello, {{ auth()->user()->name }}</flux:heading>
+    <flux:text class="mt-1">Here is what is happening at Tailhaven today.</flux:text>
+
+    <div class="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        <flux:card>
+            <flux:text>Ready for adoption</flux:text>
+            <flux:heading size="xl" class="mt-2">{{ $available }}</flux:heading>
+        </flux:card>
+
+        <flux:card>
+            <flux:text>Applications waiting</flux:text>
+            <flux:heading size="xl" class="mt-2">{{ $waiting }}</flux:heading>
+        </flux:card>
+
+        <flux:card>
+            <flux:text>Care logged today</flux:text>
+            <flux:heading size="xl" class="mt-2">{{ $careToday }}</flux:heading>
+        </flux:card>
+
+        <flux:card>
+            <flux:text>Donations this month</flux:text>
+            <flux:heading size="xl" class="mt-2">${{ number_format($donated) }}</flux:heading>
+        </flux:card>
+    </div>
+
+    <div class="mt-8 grid gap-8 lg:grid-cols-2">
+        <section>
+            <flux:heading size="lg">Newest arrivals</flux:heading>
+            <div class="mt-3 space-y-2">
+                @foreach ($arrivals as $animal)
+                    <flux:card size="sm" class="flex items-center justify-between">
+                        <flux:link :href="route('animals.show', $animal)" wire:navigate>{{ $animal->name }}</flux:link>
+                        <x-status-badge :status="$animal->status" />
+                    </flux:card>
+                @endforeach
             </div>
-            <div class="relative aspect-video overflow-hidden rounded-xl border border-neutral-200 dark:border-neutral-700">
-                <x-placeholder-pattern class="absolute inset-0 size-full stroke-gray-900/20 dark:stroke-neutral-100/20" />
+        </section>
+
+        <section>
+            <flux:heading size="lg">Latest care</flux:heading>
+            <div class="mt-3 space-y-2">
+                @foreach ($care as $log)
+                    <flux:card size="sm" class="flex items-center justify-between">
+                        <flux:text>{{ $log->animal->name }}: {{ $log->activity }}</flux:text>
+                        <flux:text size="sm">{{ $log->author->name }}, {{ $log->logged_at->diffForHumans() }}</flux:text>
+                    </flux:card>
+                @endforeach
             </div>
-            <div class="relative aspect-video overflow-hidden rounded-xl border border-neutral-200 dark:border-neutral-700">
-                <x-placeholder-pattern class="absolute inset-0 size-full stroke-gray-900/20 dark:stroke-neutral-100/20" />
-            </div>
-        </div>
-        <div class="relative h-full flex-1 overflow-hidden rounded-xl border border-neutral-200 dark:border-neutral-700">
-            <x-placeholder-pattern class="absolute inset-0 size-full stroke-gray-900/20 dark:stroke-neutral-100/20" />
-        </div>
+        </section>
     </div>
 </x-layouts::app>

@@ -18,6 +18,15 @@
                     <flux:sidebar.item icon="heart" :href="route('animals.index')" :current="request()->routeIs('animals.*')" wire:navigate>
                         {{ __('Animals') }}
                     </flux:sidebar.item>
+                    <flux:sidebar.item icon="document-check" :href="route('applications.index')" :current="request()->routeIs('applications.*')" wire:navigate>
+                        {{ __('Applications') }}
+                    </flux:sidebar.item>
+                    <flux:sidebar.item icon="clipboard-document-list" :href="route('care-log')" :current="request()->routeIs('care-log')" wire:navigate>
+                        {{ __('Care log') }}
+                    </flux:sidebar.item>
+                    <flux:sidebar.item icon="banknotes" :href="route('donations')" :current="request()->routeIs('donations')" wire:navigate>
+                        {{ __('Donations') }}
+                    </flux:sidebar.item>
                 </flux:sidebar.group>
             </flux:sidebar.nav>
 
