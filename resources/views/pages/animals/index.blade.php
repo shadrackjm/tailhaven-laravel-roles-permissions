@@ -3,6 +3,7 @@
 use App\Models\Animal;
 use Flux\Flux;
 use Illuminate\Validation\Rule;
+use Livewire\Attributes\Authorize;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
@@ -32,6 +33,7 @@ new #[Title('Animals')] class extends Component {
             ->get();
     }
 
+    #[Authorize('animals.create')]
     public function save(): void
     {
         $data = $this->validate([
@@ -49,6 +51,7 @@ new #[Title('Animals')] class extends Component {
         Flux::toast(variant: 'success', text: "Welcome to Tailhaven, {$data['name']}!");
     }
 
+    #[Authorize('animals.delete')]
     public function delete(Animal $animal): void
     {
         $animal->delete();
@@ -64,9 +67,11 @@ new #[Title('Animals')] class extends Component {
             <flux:text class="mt-1">Every animal in our care right now.</flux:text>
         </div>
 
-        <flux:modal.trigger name="add-animal">
-            <flux:button variant="primary" icon="plus">Add animal</flux:button>
-        </flux:modal.trigger>
+        @can('animals.create')
+            <flux:modal.trigger name="add-animal">
+                <flux:button variant="primary" icon="plus">Add animal</flux:button>
+            </flux:modal.trigger>
+        @endcan
     </div>
 
     <div class="mt-6 flex gap-3">
@@ -100,8 +105,10 @@ new #[Title('Animals')] class extends Component {
                     <flux:table.cell>{{ $animal->age() }}</flux:table.cell>
                     <flux:table.cell><x-status-badge :status="$animal->status" /></flux:table.cell>
                     <flux:table.cell align="end">
-                        <flux:button size="sm" variant="ghost" icon="trash" wire:click="delete({{ $animal->id }})"
-                            wire:confirm="Remove {{ $animal->name }} from Tailhaven?" />
+                        @can('animals.delete')
+                            <flux:button size="sm" variant="ghost" icon="trash" wire:click="delete({{ $animal->id }})"
+                                wire:confirm="Remove {{ $animal->name }} from Tailhaven?" />
+                        @endcan
                     </flux:table.cell>
                 </flux:table.row>
             @endforeach

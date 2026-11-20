@@ -19,20 +19,24 @@
             <flux:heading size="xl" class="mt-2">{{ $available }}</flux:heading>
         </flux:card>
 
-        <flux:card>
-            <flux:text>Applications waiting</flux:text>
-            <flux:heading size="xl" class="mt-2">{{ $waiting }}</flux:heading>
-        </flux:card>
+        @can('applications.view')
+            <flux:card>
+                <flux:text>Applications waiting</flux:text>
+                <flux:heading size="xl" class="mt-2">{{ $waiting }}</flux:heading>
+            </flux:card>
+        @endcan
 
         <flux:card>
             <flux:text>Care logged today</flux:text>
             <flux:heading size="xl" class="mt-2">{{ $careToday }}</flux:heading>
         </flux:card>
 
-        <flux:card>
-            <flux:text>Donations this month</flux:text>
-            <flux:heading size="xl" class="mt-2">${{ number_format($donated) }}</flux:heading>
-        </flux:card>
+        @can('donations.view')
+            <flux:card>
+                <flux:text>Donations this month</flux:text>
+                <flux:heading size="xl" class="mt-2">${{ number_format($donated) }}</flux:heading>
+            </flux:card>
+        @endcan
     </div>
 
     <div class="mt-8 grid gap-8 lg:grid-cols-2">

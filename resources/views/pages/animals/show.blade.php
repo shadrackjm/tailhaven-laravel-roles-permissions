@@ -4,6 +4,7 @@ use App\Models\Animal;
 use App\Models\MedicalNote;
 use Flux\Flux;
 use Illuminate\Validation\Rule;
+use Livewire\Attributes\Authorize;
 use Livewire\Component;
 
 new class extends Component {
@@ -20,6 +21,7 @@ new class extends Component {
         $this->status = $this->animal->status;
     }
 
+    #[Authorize('animals.change-status')]
     public function changeStatus(): void
     {
         $this->validate(['status' => ['required', Rule::in(Animal::STATUSES)]]);
@@ -29,6 +31,7 @@ new class extends Component {
         Flux::toast(variant: 'success', text: "{$this->animal->name} is now {$this->status}.");
     }
 
+    #[Authorize('medical.create')]
     public function addNote(): void
     {
         $data = $this->validate([
@@ -56,17 +59,23 @@ new class extends Component {
             <flux:text class="mt-3 max-w-xl">{{ $animal->story }}</flux:text>
         </div>
 
-        <flux:select wire:model="status" wire:change="changeStatus" label="Status" class="w-44">
-            @foreach (Animal::STATUSES as $option)
-                <flux:select.option :value="$option">{{ ucfirst($option) }}</flux:select.option>
-            @endforeach
-        </flux:select>
+        @can('animals.change-status')
+            <flux:select wire:model="status" wire:change="changeStatus" label="Status" class="w-44">
+                @foreach (Animal::STATUSES as $option)
+                    <flux:select.option :value="$option">{{ ucfirst($option) }}</flux:select.option>
+                @endforeach
+            </flux:select>
+        @else
+            <x-status-badge :status="$animal->status" />
+        @endcan
     </div>
 
     <div class="mt-10 grid gap-8 lg:grid-cols-2">
+        @can('medical.view')
         <section>
             <flux:heading size="lg">Medical notes</flux:heading>
 
+            @can('medical.create')
             <form wire:submit="addNote" class="mt-4 space-y-3">
                 <flux:select wire:model="type">
                     @foreach (MedicalNote::TYPES as $option)
@@ -76,6 +85,7 @@ new class extends Component {
                 <flux:textarea wire:model="notes" rows="2" placeholder="What did you do or find?" />
                 <flux:button type="submit" size="sm" variant="primary">Add note</flux:button>
             </form>
+            @endcan
 
             <div class="mt-5 space-y-3">
                 @foreach ($animal->medicalNotes as $note)
@@ -89,6 +99,7 @@ new class extends Component {
                 @endforeach
             </div>
         </section>
+        @endcan
 
         <section>
             <flux:heading size="lg">Care log</flux:heading>

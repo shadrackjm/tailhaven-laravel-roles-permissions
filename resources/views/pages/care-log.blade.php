@@ -4,6 +4,7 @@ use App\Models\Animal;
 use App\Models\CareLog;
 use Flux\Flux;
 use Illuminate\Validation\Rule;
+use Livewire\Attributes\Authorize;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -19,6 +20,7 @@ new #[Title('Care log')] class extends Component {
         return CareLog::with('animal', 'author')->latest('logged_at')->take(20)->get();
     }
 
+    #[Authorize('care-logs.create')]
     public function log(): void
     {
         $data = $this->validate([
@@ -43,6 +45,7 @@ new #[Title('Care log')] class extends Component {
     <flux:heading size="xl">Care log</flux:heading>
     <flux:text class="mt-1">Every walk, meal and cuddle, so the next person knows.</flux:text>
 
+    @can('care-logs.create')
     <form wire:submit="log" class="mt-6 flex flex-wrap items-end gap-3">
         <flux:select wire:model="animal_id" label="Animal" placeholder="Choose an animal" class="max-w-48">
             @foreach (Animal::whereNot('status', 'adopted')->orderBy('name')->get() as $animal)
@@ -60,6 +63,7 @@ new #[Title('Care log')] class extends Component {
 
         <flux:button type="submit" variant="primary">Log it</flux:button>
     </form>
+    @endcan
 
     <div class="mt-8 space-y-3">
         @foreach ($this->logs as $log)

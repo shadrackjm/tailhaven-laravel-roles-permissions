@@ -4,6 +4,7 @@ use App\Models\AdoptionApplication;
 use App\Models\Animal;
 use Flux\Flux;
 use Illuminate\Validation\Rule;
+use Livewire\Attributes\Authorize;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -28,6 +29,7 @@ new #[Title('Adoption applications')] class extends Component {
         return Animal::whereIn('status', ['available', 'on-hold'])->orderBy('name')->get();
     }
 
+    #[Authorize('applications.create')]
     public function record(): void
     {
         $data = $this->validate([
@@ -45,11 +47,13 @@ new #[Title('Adoption applications')] class extends Component {
         Flux::toast(variant: 'success', text: 'Application recorded.');
     }
 
+    #[Authorize('applications.review')]
     public function startReview(AdoptionApplication $application): void
     {
         $application->update(['status' => 'reviewing', 'reviewed_by' => auth()->id()]);
     }
 
+    #[Authorize('applications.approve')]
     public function approve(AdoptionApplication $application): void
     {
         $application->update(['status' => 'approved', 'reviewed_by' => auth()->id()]);
@@ -58,6 +62,7 @@ new #[Title('Adoption applications')] class extends Component {
         Flux::toast(variant: 'success', text: "{$application->animal->name} is going home with {$application->applicant_name}!");
     }
 
+    #[Authorize('applications.approve')]
     public function reject(AdoptionApplication $application): void
     {
         $application->update(['status' => 'rejected', 'reviewed_by' => auth()->id()]);
@@ -71,9 +76,11 @@ new #[Title('Adoption applications')] class extends Component {
             <flux:text class="mt-1">People who want to give one of our animals a home.</flux:text>
         </div>
 
-        <flux:modal.trigger name="record-application">
-            <flux:button variant="primary" icon="plus">Record application</flux:button>
-        </flux:modal.trigger>
+        @can('applications.create')
+            <flux:modal.trigger name="record-application">
+                <flux:button variant="primary" icon="plus">Record application</flux:button>
+            </flux:modal.trigger>
+        @endcan
     </div>
 
     <flux:table class="mt-6">
@@ -104,9 +111,9 @@ new #[Title('Adoption applications')] class extends Component {
                         @endif
                     </flux:table.cell>
                     <flux:table.cell align="end">
-                        @if ($application->status === 'new')
+                        @if ($application->status === 'new' && auth()->user()->can('applications.review'))
                             <flux:button size="sm" wire:click="startReview({{ $application->id }})">Start review</flux:button>
-                        @elseif ($application->status === 'reviewing')
+                        @elseif ($application->status === 'reviewing' && auth()->user()->can('applications.approve'))
                             <flux:button size="sm" variant="primary" wire:click="approve({{ $application->id }})">Approve</flux:button>
                             <flux:button size="sm" variant="danger" wire:click="reject({{ $application->id }})">Reject</flux:button>
                         @endif

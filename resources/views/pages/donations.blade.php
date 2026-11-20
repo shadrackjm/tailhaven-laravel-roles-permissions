@@ -3,6 +3,7 @@
 use App\Models\Donation;
 use Flux\Flux;
 use Illuminate\Validation\Rule;
+use Livewire\Attributes\Authorize;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -19,6 +20,7 @@ new #[Title('Donations')] class extends Component {
         return Donation::latest('received_on')->get();
     }
 
+    #[Authorize('donations.create')]
     public function save(): void
     {
         $data = $this->validate([
@@ -44,11 +46,15 @@ new #[Title('Donations')] class extends Component {
         </div>
 
         <div class="flex gap-2">
-            <flux:button :href="route('donations.export')" icon="arrow-down-tray">Export CSV</flux:button>
+            @can('donations.export')
+                <flux:button :href="route('donations.export')" icon="arrow-down-tray">Export CSV</flux:button>
+            @endcan
 
-            <flux:modal.trigger name="add-donation">
-                <flux:button variant="primary" icon="plus">Add donation</flux:button>
-            </flux:modal.trigger>
+            @can('donations.create')
+                <flux:modal.trigger name="add-donation">
+                    <flux:button variant="primary" icon="plus">Add donation</flux:button>
+                </flux:modal.trigger>
+            @endcan
         </div>
     </div>
 

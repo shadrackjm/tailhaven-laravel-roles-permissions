@@ -15,18 +15,26 @@
                     <flux:sidebar.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>
                         {{ __('Dashboard') }}
                     </flux:sidebar.item>
-                    <flux:sidebar.item icon="heart" :href="route('animals.index')" :current="request()->routeIs('animals.*')" wire:navigate>
-                        {{ __('Animals') }}
-                    </flux:sidebar.item>
-                    <flux:sidebar.item icon="document-check" :href="route('applications.index')" :current="request()->routeIs('applications.*')" wire:navigate>
-                        {{ __('Applications') }}
-                    </flux:sidebar.item>
-                    <flux:sidebar.item icon="clipboard-document-list" :href="route('care-log')" :current="request()->routeIs('care-log')" wire:navigate>
-                        {{ __('Care log') }}
-                    </flux:sidebar.item>
-                    <flux:sidebar.item icon="banknotes" :href="route('donations')" :current="request()->routeIs('donations')" wire:navigate>
-                        {{ __('Donations') }}
-                    </flux:sidebar.item>
+                    @can('animals.view')
+                        <flux:sidebar.item icon="heart" :href="route('animals.index')" :current="request()->routeIs('animals.*')" wire:navigate>
+                            {{ __('Animals') }}
+                        </flux:sidebar.item>
+                    @endcan
+                    @can('applications.view')
+                        <flux:sidebar.item icon="document-check" :href="route('applications.index')" :current="request()->routeIs('applications.*')" wire:navigate>
+                            {{ __('Applications') }}
+                        </flux:sidebar.item>
+                    @endcan
+                    @can('care-logs.view')
+                        <flux:sidebar.item icon="clipboard-document-list" :href="route('care-log')" :current="request()->routeIs('care-log')" wire:navigate>
+                            {{ __('Care log') }}
+                        </flux:sidebar.item>
+                    @endcan
+                    @can('donations.view')
+                        <flux:sidebar.item icon="banknotes" :href="route('donations')" :current="request()->routeIs('donations')" wire:navigate>
+                            {{ __('Donations') }}
+                        </flux:sidebar.item>
+                    @endcan
                 </flux:sidebar.group>
 
                 {{-- rampart --}}
