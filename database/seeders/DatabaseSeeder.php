@@ -10,16 +10,23 @@ class DatabaseSeeder extends Seeder
 {
     use WithoutModelEvents;
 
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
+        // The shelter's staff. Every password is "password".
+        $staff = [
+            ['Dana Brooks', 'dana@example.com'],      // shelter director
+            ['Marcus Reid', 'marcus@example.com'],    // shelter manager
+            ['Priya Shah', 'priya@example.com'],      // adoption counselor
+            ['Leo Martinez', 'leo@example.com'],      // vet tech
+            ['Emma Clarke', 'emma@example.com'],      // volunteer
+            ['Sam Okafor', 'sam@example.com'],        // volunteer
+            ['Nora Patel', 'nora@example.com'],       // new adoption counselor, starts next week
+        ];
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        foreach ($staff as [$name, $email]) {
+            User::factory()->create(['name' => $name, 'email' => $email]);
+        }
+
+        $this->call(ShelterSeeder::class);
     }
 }
